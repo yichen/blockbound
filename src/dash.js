@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { IS_TOUCH } from './platform.js';
 
 // Neon Dash — an original Geometry Dash–style auto-runner.
 // One-button jump timing through neon spike-and-block courses. Three levels, attempts
@@ -216,7 +217,7 @@ export function createDash({ canvas, renderer, getBest, onProgress, onFinish, on
     if (element.attempts) element.attempts.textContent = `Attempt ${attempts}`;
     if (element.progress) element.progress.textContent = `${Math.floor(progress)}%`;
     if (element.best) element.best.textContent = `Best ${Math.floor(bestProgress)}%`;
-    if (element.objective) element.objective.textContent = finished ? 'Level complete!' : !begun ? 'Press SPACE / tap to start' : 'Jump · ride lifts · hit portals — hold to auto-jump';
+    if (element.objective) element.objective.textContent = finished ? 'Level complete!' : !begun ? (IS_TOUCH ? 'Tap JUMP to start' : 'Press SPACE / tap to start') : 'Jump · ride lifts · hit portals — hold to auto-jump';
     if (element.pauseLine) element.pauseLine.textContent = `${level.name} · ${Math.floor(progress)}% · attempt ${attempts}`;
   }
 

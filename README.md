@@ -109,29 +109,43 @@ Math powers come from the number on your block:
 
 ## Android app (Capacitor)
 
-The games are bundled into one Capacitor Android app (`com.yichen.blockbound`).
-The debug APK is built at `android/app/build/outputs/apk/debug/app-debug.apk` and
-copied to `blockbound-android-debug.apk` for sideloading.
+All eight games and Blockbound Studio ship as one Capacitor Android app
+(`com.yichen.blockbound`). The web build is bundled into the APK, so the phone needs no
+server and no connection.
 
-Requirements: Node 20+, Java 21 (`brew install openjdk@21`), Android SDK with
-platform 36 and build-tools.
+Requirements: Node 20+, Java 21 (`brew install openjdk@21`), Android SDK with platform 36
+and build-tools.
 
 ```bash
-npm run android:build      # builds dist/, syncs Capacitor, builds the debug APK
-npm run android:install    # installs + launches on a connected, authorized phone
+npm run android:build      # dist/ -> Capacitor -> debug APK
+npm run android:install    # install + launch on a connected, authorized phone
 ```
 
-To install on a Pixel 7a over USB:
+To install on a Pixel over USB:
 
 1. Settings → About phone → tap **Build number** 7 times.
 2. Settings → System → Developer options → enable **USB debugging**.
-3. Connect USB, tap **Allow** on the RSA prompt.
-4. Run `npm run android:install` (or let the agent run it while the phone is connected).
+3. Connect USB, then tap **Allow** on the RSA debugging prompt.
+4. `npm run android:install` (builds the APK first if it is missing).
 
-The app is landscape, immersive/fullscreen, and keeps the screen awake. It uses a local
-WebView (`https://localhost`) so it works without the Railway server. Minecraft and the
-3D Studio still rely on keyboard/mouse and need mobile touch controls before they are
-comfortable on a phone; the arcade games already ship touch controls.
+Shell behaviour:
+
+- Landscape-locked, immersive (status and navigation bars hidden), screen stays awake.
+- **Back** closes a dialog → leaves a paused game → pauses a running game → returns a menu
+  screen to the launcher → quits on a second press from the launcher.
+- Backgrounding pauses whatever is running, so timers and mobs do not run unattended.
+- Icons, adaptive icon and splash come from `public/icon-512.png`:
+  `python3 scripts/android-assets.py` regenerates them.
+- Safe areas use `--safe-area-inset-*` (Capacitor native insets, `env()` fallback in the
+  browser) on the HUDs and Studio panels.
+
+Touch: every game already has an on-screen pad, drag-to-look in Minecraft, tap-to-jump in
+Neon Dash, and pinch/two-finger camera plus a **Lift** toggle in Blockbound Studio, whose
+libraries slide up as bottom sheets. Keyboard-only hints swap to touch wording when the
+pointer is coarse.
+
+A Play Store build needs a release keystore (`./gradlew assembleRelease` /
+`bundleRelease`) plus a Play Console account; the debug APK is for sideloading.
 
 ## Production build
 

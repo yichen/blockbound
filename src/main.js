@@ -13,6 +13,7 @@ import { createBros } from './bros.js';
 import { createDash } from './dash.js';
 import { createStudio } from './studio.js';
 import { createHopper } from './hopper.js';
+import { IS_TOUCH, installNativeShell, applyTouchCopy } from './platform.js';
 
 // Public asset URLs must respect the deployment base (e.g. /blockbound/ on GitHub
 // Pages) as well as the root deployment used locally and on Vercel.
@@ -1320,7 +1321,7 @@ function renderVitals() {
   const modeLabel = document.querySelector('#mode-label');
   if (modeLabel) modeLabel.textContent = `${mode.toUpperCase()} · ${(world?.difficulty || 'peaceful').toUpperCase()}`;
   const foodLabel = document.querySelector('#food-count');
-  if (foodLabel) foodLabel.textContent = survival ? `Food: ${foodCount} · R to eat` : '';
+  if (foodLabel) foodLabel.textContent = survival ? `Food: ${foodCount} · ${IS_TOUCH ? 'tap Eat' : 'R to eat'}` : '';
   const inventoryHint = document.querySelector('#open-inventory');
   if (inventoryHint) inventoryHint.innerHTML = survival ? '<kbd>E</kbd> BACKPACK' : `<kbd>E</kbd> ${BLOCK_CATALOG.length} BLOCKS`;
 
@@ -1556,7 +1557,7 @@ function attackMob() {
     mobGroup.remove(root);
     mobs = mobs.filter((mob) => mob !== root);
     player.xp += 3;
-    if (isSurvivalMode() && type !== 'villager') { foodCount += 2; showToast('Collected 2 food · press R to eat'); }
+    if (isSurvivalMode() && type !== 'villager') { foodCount += 2; showToast(IS_TOUCH ? 'Collected 2 food · tap Eat' : 'Collected 2 food · press R to eat'); }
     else showToast(`${type[0].toUpperCase() + type.slice(1)} defeated`);
     renderVitals();
   }
@@ -2418,7 +2419,7 @@ function openGameControls(game) {
   document.querySelector('#game-controls-game').textContent = `${info.name} · ${info.version}`;
   document.querySelector('#game-controls-list').innerHTML = info.controls
     .map(({ keys, label }) => `<div><span>${label}</span><span class="game-controls-chips">${keyChips(keys)}</span></div>`)
-    .join('');
+    .join('') + (IS_TOUCH ? '<div><span>Touch</span><span class="game-controls-chips"><kbd>PAD</kbd><kbd>BUTTONS</kbd></span></div>' : '');
   dialog.classList.add('open');
   dialog.setAttribute('aria-hidden', 'false');
   document.querySelector('[data-action="close-game-controls"]')?.focus();
@@ -3269,6 +3270,68 @@ function animate() {
   requestAnimationFrame(animate);
 }
 
+// --- Hardware navigation (Android back button) --------------------------------
+// Back walks the same path the keyboard does: close a dialog, leave a paused game,
+// pause a running one, drop a menu screen back to the launcher, and quit on a second
+// press from the launcher.
+const GAME_SCREENS = new Set(['game', 'parkour', 'dozen', 'jelly', 'kart', 'bros', 'dash', 'hopper', 'studio']);
+const LEAVE_GAME_SELECTOR = [
+  '[data-parkour-action="menu"]', '[data-dozen-action="menu"]', '[data-jelly-panel="menu"]',
+  '[data-kart-panel="menu"]', '[data-bros-panel="menu"]', '[data-dash-panel="menu"]',
+  '[data-hopper-panel="menu"]', '[data-studio-action="menu"]',
+].join(',');
+
+function sendEscape() {
+  document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true, cancelable: true }));
+}
+
+function openGameOverlay() {
+  return document.querySelector('.screen.active .parkour-overlay:not([hidden])');
+}
+
+function openDialog() {
+  return document.querySelector('#confirm-dialog.open, #game-controls-dialog.open');
+}
+
+let shell = { native: false };
+let backHintAt = 0;
+
+function handleHardwareBack() {
+  if (openDialog() || inventoryOpen) { sendEscape(); return; }
+  const overlay = openGameOverlay();
+  if (overlay) {
+    const leave = overlay.querySelector(LEAVE_GAME_SELECTOR);
+    if (leave) leave.click();
+    else showScreen('launcher');
+    return;
+  }
+  const screen = app.dataset.screen;
+  if (screen === 'pause') {
+    document.querySelector('#pause-screen [data-action="save-quit"]')?.click();
+    return;
+  }
+  if (GAME_SCREENS.has(screen)) { sendEscape(); return; }
+  if (screen !== 'launcher') { showScreen('launcher'); return; }
+  const now = performance.now();
+  if (shell.native && now - backHintAt < 2200) { shell.exit(); return; }
+  backHintAt = now;
+  showToast('Press Back again to quit Blockbound');
+}
+
+// Backgrounding the app pauses whatever is running so timers and mobs do not run wild.
+function setAppPaused(paused) {
+  keys.clear();
+  if (!paused) return;
+  const screen = app.dataset.screen;
+  if (GAME_SCREENS.has(screen) && !openGameOverlay() && screen !== 'pause') sendEscape();
+}
+
+installNativeShell({
+  back: handleHardwareBack,
+  pause: () => setAppPaused(true),
+  resume: () => setAppPaused(false),
+}).then((result) => { shell = result; });
+
 window.addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
@@ -3282,6 +3345,7 @@ renderWorlds();
 renderServers();
 buildInventory();
 applyProductionScope();
+applyTouchCopy();
 renderLauncher();
 generateWorld(0, 0);
 animate();

@@ -266,7 +266,7 @@
                 <ul class="game-meta">
                   <li>Endless lanes · cars</li>
                   <li id="hopper-best-card">No best run yet</li>
-                  <li>WASD · arrows · space</li>
+                  <li data-touch-text="Touch pad to hop">WASD · arrows · space</li>
                 </ul>
                 <div class="game-actions">
                   <button class="mc-button launch-button" data-action="launch" data-game="hopper" type="button">Play</button>
@@ -321,7 +321,7 @@
         </div>
 
         <footer class="launcher-footer">
-          <span>Blockbound Launcher 0.12.1 <span class="muted">· Web Edition</span></span>
+          <span>Blockbound Launcher 0.13.0 <span class="muted">· Web Edition</span></span>
           <span class="muted">Not an official Minecraft or Roblox product. Fan-built voxel demo.</span>
         </footer>
       </section>
@@ -436,11 +436,11 @@
       <section id="controls-screen" class="screen options-screen" aria-labelledby="controls-title">
         <header class="screen-header"><h1 id="controls-title">Controls</h1></header>
         <div class="controls-list">
-          <div><span>Move</span><kbd>W A S D</kbd></div><div><span>Jump</span><kbd>SPACE</kbd></div>
-          <div><span>Sprint</span><kbd>LEFT SHIFT</kbd></div><div><span>Pause</span><kbd>ESC</kbd></div>
-          <div><span>Attack / Destroy</span><kbd>LEFT CLICK</kbd></div><div><span>Use / Place</span><kbd>T</kbd></div>
-          <div><span>Select Hotbar</span><kbd>1 – 9 / WHEEL</kbd></div><div><span>Inventory / Backpack</span><kbd>E</kbd></div>
-          <div><span>Eat food</span><kbd>R</kbd></div><div><span>Swap Offhand</span><kbd>F</kbd></div><div><span>Look</span><kbd>MOUSE</kbd></div>
+          <div><span>Move</span><kbd data-touch-text="Left pad">W A S D</kbd></div><div><span>Jump</span><kbd data-touch-text="JUMP">SPACE</kbd></div>
+          <div><span>Sprint</span><kbd data-touch-text="—">LEFT SHIFT</kbd></div><div><span>Pause</span><kbd data-touch-text="PAUSE">ESC</kbd></div>
+          <div><span>Attack / Destroy</span><kbd data-touch-text="MINE">LEFT CLICK</kbd></div><div><span>Use / Place</span><kbd data-touch-text="PLACE / USE">T</kbd></div>
+          <div><span>Select Hotbar</span><kbd data-touch-text="Tap a slot">1 – 9 / WHEEL</kbd></div><div><span>Inventory / Backpack</span><kbd data-touch-text="BAG">E</kbd></div>
+          <div><span>Eat food</span><kbd data-touch-text="EAT">R</kbd></div><div><span>Swap Offhand</span><kbd data-touch-text="—">F</kbd></div><div><span>Look</span><kbd data-touch-text="Drag world">MOUSE</kbd></div>
         </div>
         <button class="mc-button done-button" data-action="options" type="button">Done</button>
       </section>
@@ -500,7 +500,7 @@
             </div>
           </header>
           <p class="parkour-objective" id="parkour-objective">Reach the first checkpoint</p>
-          <p class="parkour-controls">WASD move · SPACE jump · SHIFT sprint · R respawn · ESC menu</p>
+          <p class="parkour-controls" data-touch-text="Left pad to move · drag to look · JUMP to hop">WASD move · SPACE jump · SHIFT sprint · R respawn · ESC menu</p>
           <div class="parkour-toast" id="parkour-toast" role="status" aria-live="polite"></div>
         </div>
 
@@ -565,8 +565,8 @@
             <span class="dozen-equation" id="dozen-equation">Start · 12</span>
           </div>
           <div class="dozen-powers" id="dozen-powers" aria-label="Math powers from your number"></div>
-          <p class="dozen-map-caption" id="dozen-map-caption" hidden>2D top-down mode · move with WASD · SPACE jump · M or 2D to return</p>
-          <p class="parkour-controls">WASD move · SPACE jump · M 2D map · R reset · ESC pause</p>
+          <p class="dozen-map-caption" id="dozen-map-caption" hidden data-touch-text="2D top-down mode · left pad to move · JUMP to hop · tap 2D to return">2D top-down mode · move with WASD · SPACE jump · M or 2D to return</p>
+          <p class="parkour-controls" data-touch-text="Left pad to move · JUMP to hop · 2D toggles the map">WASD move · SPACE jump · M 2D map · R reset · ESC pause</p>
           <div class="parkour-toast" id="dozen-toast" role="status" aria-live="polite"></div>
         </div>
 
@@ -629,7 +629,7 @@
             <span class="jelly-next" id="jelly-next">next ×2 = 4</span>
           </div>
           <div class="jelly-hearts" id="jelly-hearts" aria-label="Hearts"><span class="on">♥</span><span class="on">♥</span><span class="on">♥</span></div>
-          <p class="parkour-controls">A/D or ←/→ switch lane · SPACE jump · R restart · ESC pause</p>
+          <p class="parkour-controls" data-touch-text="◀ ▶ switch lane · JUMP to hop">A/D or ←/→ switch lane · SPACE jump · R restart · ESC pause</p>
           <div class="parkour-toast" id="jelly-toast" role="status" aria-live="polite"></div>
         </div>
 
@@ -686,7 +686,7 @@
           <p class="parkour-objective" id="kart-objective">Three laps — hit the boost pads</p>
           <div class="kart-item-slot" id="kart-item">ITEM: empty</div>
           <div id="kart-countdown" class="kart-countdown">3</div>
-          <p class="parkour-controls">W/S accelerate · A/D steer · SPACE boost item · R restart · ESC pause</p>
+          <p class="parkour-controls" data-touch-text="◀ ▶ steer · BOOST fires turbo">W/S accelerate · A/D steer · SPACE boost item · R restart · ESC pause</p>
           <div class="parkour-toast" id="kart-toast" role="status" aria-live="polite"></div>
         </div>
 
@@ -741,7 +741,7 @@
             </div>
           </header>
           <p class="parkour-objective" id="bros-objective">Run right · collect coins · stomp the blobs</p>
-          <p class="parkour-controls">A/D or ←/→ run · SPACE jump · R restart · ESC pause</p>
+          <p class="parkour-controls" data-touch-text="◀ ▶ run · JUMP to jump">A/D or ←/→ run · SPACE jump · R restart · ESC pause</p>
           <div class="parkour-toast" id="bros-toast" role="status" aria-live="polite"></div>
         </div>
 
@@ -794,7 +794,7 @@
             </div>
           </header>
           <p class="parkour-objective" id="dash-objective">Jump · ride lifts · hit portals — hold to auto-jump</p>
-          <p class="parkour-controls">SPACE / W / tap jump · R restart · ESC pause</p>
+          <p class="parkour-controls" data-touch-text="Tap JUMP · hold it to auto-jump">SPACE / W / tap jump · R restart · ESC pause</p>
           <div class="parkour-toast" id="dash-toast" role="status" aria-live="polite"></div>
         </div>
 
@@ -829,11 +829,15 @@
       </section>
 
       <section id="studio-screen" class="screen studio-screen" aria-labelledby="studio-title">
-        <div id="studio-viewport" class="studio-viewport" aria-label="3D viewport; drag to orbit, scroll to zoom, click to select"></div>
+        <div id="studio-viewport" class="studio-viewport" aria-label="3D viewport; drag to orbit, scroll to zoom, click to select" data-touch-aria="3D viewport; one finger orbits, pinch to zoom, two fingers pan, tap a part to select"></div>
         <header class="studio-topbar">
           <div class="studio-brand">
             <span id="studio-title" class="studio-logo">Blockbound Studio</span>
-            <span class="studio-subtitle">3D modeler · drag a part to move it · drag empty space to orbit</span>
+            <span class="studio-subtitle" data-touch-text="3D modeler · one finger orbits · pinch to zoom">3D modeler · drag a part to move it · drag empty space to orbit</span>
+          </div>
+          <div class="studio-panel-switch" role="group" aria-label="Editor panels">
+            <button data-studio-panel="library" class="studio-panel-toggle" type="button" aria-expanded="false" hidden>Parts</button>
+            <button data-studio-panel="inspector" class="studio-panel-toggle" type="button" aria-expanded="false" hidden>Part</button>
           </div>
           <div class="studio-topactions">
             <button data-studio-action="undo" type="button" title="Undo (Ctrl+Z)">Undo</button>
@@ -897,6 +901,7 @@
             <button data-studio-mode="move" type="button" class="active">Move</button>
             <button data-studio-mode="rotate" type="button">Rotate</button>
             <button data-studio-mode="scale" type="button">Scale</button>
+            <button data-studio-lift type="button" class="studio-lift" aria-pressed="false" title="Drag parts up and down instead of across the floor" hidden>Lift</button>
           </div>
           <div id="studio-axes" class="studio-axes" aria-label="Axis controls"></div>
 
@@ -909,17 +914,17 @@
             <summary>How to use the studio</summary>
             <ul>
               <li>Click a shape to add it at the origin.</li>
-              <li><strong>Drag any part directly</strong> to move it; hold Shift while dragging to lift/lower it.</li>
+              <li data-touch-text="Drag any part directly to move it. Turn Lift on to raise or lower it."><strong>Drag any part directly</strong> to move it; hold Shift while dragging to lift/lower it.</li>
               <li>In Rotate / Scale mode, drag the part itself to spin or resize it.</li>
-              <li>Left-drag empty space orbits, right-drag pans, wheel zooms; double-click focuses.</li>
+              <li data-touch-text="One finger orbits, two fingers pan, pinch zooms. Tap a part to select it.">Left-drag empty space orbits, right-drag pans, wheel zooms; double-click focuses.</li>
               <li>Use the X / Y / Z axle sliders or −/+ buttons for precise values.</li>
-              <li>Ctrl+Z undo · Ctrl+Shift+Z redo · Delete removes · Ctrl+D duplicates.</li>
+              <li data-touch-text="Use Undo / Redo, Duplicate and Delete in the Part panel.">Ctrl+Z undo · Ctrl+Shift+Z redo · Delete removes · Ctrl+D duplicates.</li>
             </ul>
           </details>
         </aside>
 
         <p id="studio-empty" class="studio-empty">Add a shape or load a template to start modeling</p>
-        <p class="studio-hint">Drag a part to move it · Shift-drag to lift/lower · drag empty space to orbit · wheel zoom</p>
+        <p class="studio-hint" data-touch-text="Drag a part to move it · Lift raises it · one finger orbits · pinch to zoom">Drag a part to move it · Shift-drag to lift/lower · drag empty space to orbit · wheel zoom</p>
         <p id="studio-status" class="studio-status">0 objects · not saved yet</p>
         <div id="studio-toast" class="parkour-toast" role="status" aria-live="polite"></div>
         <input id="studio-import" type="file" accept="application/json,.json" hidden />
@@ -937,8 +942,8 @@
               <span id="hopper-best">Best 0</span>
             </div>
           </header>
-          <p class="parkour-objective" id="hopper-objective">WASD / arrows / Space to hop</p>
-          <p class="parkour-controls">WASD or arrows hop · SPACE forward · R restart · ESC pause</p>
+          <p class="parkour-objective" id="hopper-objective" data-touch-text="Tap the pad or swipe to hop">WASD / arrows / Space to hop</p>
+          <p class="parkour-controls" data-touch-text="Pad or swipe to hop · hop forward to score">WASD or arrows hop · SPACE forward · R restart · ESC pause</p>
           <div class="parkour-toast" id="hopper-toast" role="status" aria-live="polite"></div>
         </div>
 

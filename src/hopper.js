@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { IS_TOUCH } from './platform.js';
 
 // Road Hopper — an endless, one-screen traffic-hopping game in the spirit of the
 // classic mobile time-killer. Hop a blocky character across grass and roads, dodge
@@ -184,7 +185,7 @@ export function createHopper({ canvas, renderer, getBest, onFinish, onExit }) {
       element.objective.textContent = finished
         ? 'Run over — hop again!'
         : !started
-          ? 'WASD / arrows / Space to hop'
+          ? (IS_TOUCH ? 'Tap the pad or swipe to hop' : 'WASD / arrows / Space to hop')
           : 'Hop forward · dodge the traffic';
     }
   }

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { IS_TOUCH } from './platform.js';
 
 // Kart Rush — an original 3D kart-racing tribute. Three circuits, three laps each,
 // countdown start, item boxes with turbo charges, boost pads and AI rivals that follow
@@ -243,7 +244,7 @@ export function createKart({ canvas, renderer, getBest, onFinish, onExit }) {
     if (element.rank) element.rank.textContent = `${ordinal(rank)}/4`;
     if (element.best) element.best.textContent = `Best lap ${bestLap != null ? formatTime(bestLap) : '–'}`;
     if (element.track) element.track.textContent = `${track.name} · ${track.subtitle}`;
-    if (element.item) element.item.textContent = player.charges > 0 ? `TURBO ×${player.charges} · SPACE` : 'ITEM: empty';
+    if (element.item) element.item.textContent = player.charges > 0 ? `TURBO ×${player.charges} · ${IS_TOUCH ? 'BOOST' : 'SPACE'}` : 'ITEM: empty';
     if (element.objective) element.objective.textContent = countdown > 0 ? 'Get ready…' : finished ? 'Race complete!' : player.lap >= LAPS - 1 ? 'Final lap — go!' : 'Three laps — grab item boxes and boost pads';
     if (element.pauseLine) element.pauseLine.textContent = `${track.name} · Lap ${Math.min(player.lap + 1, LAPS)}/${LAPS} · ${ordinal(rank)} place`;
   }
@@ -514,7 +515,7 @@ export function createKart({ canvas, renderer, getBest, onFinish, onExit }) {
         item.cooldown = 6;
         item.mesh.visible = false;
         player.charges = Math.min(3, player.charges + 1);
-        showToast(`Item box · TURBO ×${player.charges} · SPACE to use`);
+        showToast(`Item box · TURBO ×${player.charges} · ${IS_TOUCH ? 'tap BOOST' : 'SPACE to use'}`);
         updateHud();
       }
     }

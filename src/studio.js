@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { IS_TOUCH } from './platform.js';
 
 // Blockbound Studio — a small 3D modeling sandbox.
 // Build anything out of primitives, transform it with axis/axle controls, start from
@@ -108,6 +109,9 @@ export function createStudio({ canvas, renderer, onExit }) {
   let nextId = 1;
   let selectedId = null;
   let mode = 'move';
+  let liftMode = false;          // touch stand-in for holding Shift
+  const touchPointers = new Map();  // active touch pointers for pinch / two-finger pan
+  let pinch = null;
   let history = [[]];
   let historyIndex = 0;
   let active = false;
@@ -393,7 +397,13 @@ export function createStudio({ canvas, renderer, onExit }) {
 
   function updateHint() {
     if (!element.hint) return;
-    const messages = {
+    const messages = IS_TOUCH ? {
+      move: liftMode
+        ? 'Lift on · drag the part up or down to raise or lower it'
+        : 'Drag a part to move it · drag empty space to orbit · pinch to zoom',
+      rotate: 'Drag a part to rotate it · drag empty space to orbit · sliders for precision',
+      scale: 'Drag a part up or down to scale it · sliders for precision',
+    } : {
       move: 'Drag a part to move it · Shift-drag to lift/lower · drag empty space to orbit',
       rotate: 'Drag a part to rotate it · drag empty space to orbit · axle sliders for precision',
       scale: 'Drag a part up/down to scale it · drag empty space to orbit · axle sliders for precision',
@@ -873,7 +883,7 @@ export function createStudio({ canvas, renderer, onExit }) {
     const drag = pointer.drag;
     if (!drag.recorded) { record(); drag.recorded = true; }
     if (mode === 'move') {
-      if (event.shiftKey) {
+      if (event.shiftKey || liftMode) {
         object.position[1] = drag.startPosition[1] - totalDy * drag.unitsPerPixel;
         if (snap) object.position[1] = round(object.position[1], 0.05);
       } else if (drag.grab) {
@@ -904,8 +914,41 @@ export function createStudio({ canvas, renderer, onExit }) {
     scheduleSave();
   }
 
+  function pinchSample() {
+    const [a, b] = [...touchPointers.values()];
+    return {
+      span: Math.hypot(a.x - b.x, a.y - b.y),
+      midX: (a.x + b.x) / 2,
+      midY: (a.y + b.y) / 2,
+    };
+  }
+
+  function closeStudioSheets() {
+    if (element.screen?.dataset.panels && element.screen.dataset.panels !== 'none') {
+      element.screen.dataset.panels = 'none';
+      element.screen?.querySelectorAll('[data-studio-panel]').forEach((button) => {
+        button.classList.remove('active');
+        button.setAttribute('aria-expanded', 'false');
+      });
+    }
+  }
+
   viewport?.addEventListener('pointerdown', (event) => {
     if (!active) return;
+    if (event.pointerType === 'touch') {
+      touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (touchPointers.size === 2) {
+        // A second finger means "look around", not "move this part".
+        pointer = null;
+        viewport?.classList.remove('studio-dragging');
+        pinch = pinchSample();
+        closeStudioSheets();
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      closeStudioSheets();
+    }
     if (event.button === 0) {
       const mesh = pickObjectAt(event.clientX, event.clientY);
       if (mesh && beginDragObject(event, mesh)) {
@@ -920,7 +963,23 @@ export function createStudio({ canvas, renderer, onExit }) {
     event.stopPropagation();
   }, { capture: true });
   viewport?.addEventListener('pointermove', (event) => {
-    if (!active || !pointer) return;
+    if (!active) return;
+    if (touchPointers.has(event.pointerId)) touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinch && touchPointers.size >= 2) {
+      const next = pinchSample();
+      if (pinch.span > 8 && next.span > 8) distance = clamp(distance * (pinch.span / next.span), 4, 70);
+      const dx = next.midX - pinch.midX;
+      const dy = next.midY - pinch.midY;
+      const pan = distance * 0.0016;
+      target.x -= (Math.cos(yaw) * dx - Math.sin(yaw) * Math.sin(pitch) * dy) * pan;
+      target.z -= (-Math.sin(yaw) * dx - Math.cos(yaw) * Math.sin(pitch) * dy) * pan;
+      target.y += Math.cos(pitch) * dy * pan;
+      pinch = next;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    if (!pointer) return;
     const dx = event.clientX - pointer.x;
     const dy = event.clientY - pointer.y;
     pointer.moved += Math.abs(dx) + Math.abs(dy);
@@ -945,7 +1004,10 @@ export function createStudio({ canvas, renderer, onExit }) {
     event.stopPropagation();
   }, { capture: true });
   viewport?.addEventListener('pointerup', (event) => {
-    if (!active || !pointer) return;
+    if (!active) return;
+    touchPointers.delete(event.pointerId);
+    if (touchPointers.size < 2) pinch = null;
+    if (!pointer) return;
     const wasDrag = pointer.mode === 'drag';
     const wasClick = pointer.moved < 5 && pointer.button === 0;
     if (wasDrag) {
@@ -953,7 +1015,7 @@ export function createStudio({ canvas, renderer, onExit }) {
       if (object) {
         syncAxes();
         scheduleSave();
-        if (pointer.moved >= 4) showToast(`${mode === 'move' ? 'Moved' : mode === 'rotate' ? 'Rotated' : 'Scaled'} ${object.name}`);
+        if (pointer.moved >= 4) showToast(`${mode === 'move' ? (liftMode ? 'Lifted' : 'Moved') : mode === 'rotate' ? 'Rotated' : 'Scaled'} ${object.name}`);
       }
       viewport?.classList.remove('studio-dragging');
     } else if (wasClick) {
@@ -963,7 +1025,12 @@ export function createStudio({ canvas, renderer, onExit }) {
     event.preventDefault();
     event.stopPropagation();
   }, { capture: true });
-  viewport?.addEventListener('pointercancel', () => { pointer = null; viewport?.classList.remove('studio-dragging'); }, { capture: true });
+  viewport?.addEventListener('pointercancel', (event) => {
+    touchPointers.delete(event.pointerId);
+    if (touchPointers.size < 2) pinch = null;
+    pointer = null;
+    viewport?.classList.remove('studio-dragging');
+  }, { capture: true });
   viewport?.addEventListener('wheel', (event) => {
     if (!active) return;
     distance = clamp(distance * (1 + Math.sign(event.deltaY) * 0.09), 4, 70);
@@ -979,6 +1046,14 @@ export function createStudio({ canvas, renderer, onExit }) {
       event.preventDefault();
     }
   });
+
+  if (element.screen) {
+    element.screen.classList.toggle('studio-touch', IS_TOUCH);
+    const lift = element.screen.querySelector('[data-studio-lift]');
+    if (lift) lift.hidden = !IS_TOUCH;
+    element.screen.querySelectorAll('[data-studio-panel]').forEach((button) => { button.hidden = !IS_TOUCH; });
+    if (IS_TOUCH) element.screen.dataset.panels = 'none';
+  }
 
   const raycaster = new THREE.Raycaster();
   function pickObjectAt(clientX, clientY) {
@@ -1041,6 +1116,32 @@ export function createStudio({ canvas, renderer, onExit }) {
     const templateButton = event.target.closest('[data-studio-template]');
     if (templateButton) {
       loadTemplate(templateButton.dataset.studioTemplate);
+      return;
+    }
+    const liftButton = event.target.closest('[data-studio-lift]');
+    if (liftButton) {
+      liftMode = !liftMode;
+      liftButton.classList.toggle('active', liftMode);
+      liftButton.setAttribute('aria-pressed', String(liftMode));
+      if (mode !== 'move') {
+        mode = 'move';
+        element.screen?.querySelectorAll('[data-studio-mode]').forEach((button) => button.classList.toggle('active', button.dataset.studioMode === 'move'));
+        renderAxes();
+      }
+      updateHint();
+      showToast(liftMode ? 'Lift on · drag up or down' : 'Lift off · drag to move on the floor');
+      return;
+    }
+    const panelButton = event.target.closest('[data-studio-panel]');
+    if (panelButton) {
+      const panel = panelButton.dataset.studioPanel;
+      const open = element.screen?.dataset.panels === panel;
+      element.screen.dataset.panels = open ? 'none' : panel;
+      element.screen?.querySelectorAll('[data-studio-panel]').forEach((button) => {
+        const active = !open && button === panelButton;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-expanded', String(active));
+      });
       return;
     }
     const modeButton = event.target.closest('[data-studio-mode]');
