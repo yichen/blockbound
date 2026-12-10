@@ -1189,6 +1189,7 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
   min-width: 0;
 }
 
+.game-controls-keys b,
 .game-controls-keys kbd,
 .game-controls-list kbd {
   padding: 2px 6px;
@@ -3065,4 +3066,167 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
   .touch-move button { min-width: 56px; height: 52px; }
   .studio-screen .studio-panel h2 { font-size: 12px; }
   .studio-screen .studio-help summary { min-height: 44px; display: flex; align-items: center; }
+}
+
+/* ==========================================================================
+   Phone launcher: one game per screen, swipe to page between them
+   ========================================================================== */
+@media (pointer: coarse) {
+  .launcher-screen.launcher-pager {
+    display: flex;
+    overflow: hidden;
+    touch-action: none;
+    padding: calc(8px + var(--safe-area-inset-top, 0px)) 0 calc(8px + var(--safe-area-inset-bottom, 0px));
+  }
+  /* Language and accessibility float over the card so the game owns the screen. */
+  .launcher-pager .launcher-topbar {
+    position: absolute;
+    top: calc(10px + var(--safe-area-inset-top, 0px));
+    right: calc(12px + var(--safe-area-inset-right, 0px));
+    z-index: 3;
+    width: auto;
+    padding: 0;
+    gap: 6px;
+  }
+  .launcher-pager .launcher-kicker { display: none; }
+  .launcher-pager .launcher-tools .square-button { width: 46px; min-height: 44px; font-size: 18px; }
+
+  /* The title and disclaimer step aside so a game can own the screen. */
+  .launcher-pager .launcher-brand { display: none; }
+  .launcher-pager .launcher-footer {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .launcher-pager .launcher-content {
+    touch-action: none;      /* no gesture may be re-claimed as a scroll */
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .launcher-pager .game-list {
+    display: block;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .launcher-pager .game-list.dragging { cursor: grabbing; }
+  .launcher-pager .pager-track {
+    display: flex;
+    height: 100%;
+    transition: transform .26s cubic-bezier(.22, .61, .36, 1);
+    will-change: transform;
+  }
+  .launcher-pager .pager-track.no-anim { transition: none; }
+  .launcher-pager .game-card {
+    display: grid;
+    flex: 0 0 100%;
+    width: 100%;
+    min-height: 0;
+    align-content: stretch;
+    grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    gap: 10px 14px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    background: linear-gradient(150deg, rgba(16, 40, 47, .92), rgba(10, 20, 30, .94));
+    user-select: none;
+  }
+  .launcher-pager .game-art { min-height: 0; height: 100%; border-radius: 14px; }
+  .launcher-pager .game-details { gap: 5px; justify-content: center; overflow: hidden; }
+  .launcher-pager .game-heading { gap: 6px 12px; }
+  .launcher-pager .game-heading h2 { font-size: clamp(20px, 4.4vh, 30px); }
+  .launcher-pager .game-status { font-size: 10.5px; }
+  .launcher-pager .game-description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .launcher-pager .game-meta { font-size: 10.5px; gap: 3px 8px; }
+  .launcher-pager .game-link-row { display: none; }
+  .launcher-pager .game-actions { gap: 5px; }
+  .launcher-pager .launch-button { width: 100%; min-height: 52px; font-size: 17px; }
+  /* Phone cards describe the on-screen controls, not keyboard keys. */
+  .launcher-pager .game-controls-row { margin-top: auto; padding-top: 8px; font-size: 11px; line-height: 1.5; }
+  .launcher-pager .game-controls-keys { flex-wrap: wrap; row-gap: 4px; }
+  .launcher-pager .game-controls-keys b,
+  .launcher-pager .game-controls-keys kbd { min-height: 22px; font-size: 10px; }
+  .launcher-pager .game-controls-open { min-width: 44px; min-height: 44px; }
+  .launcher-pager .launch-hint { font-size: 11px; }
+
+  /* One bottom bar: page dots on the left, launcher utilities on the right. */
+  .launcher-pager .launcher-bottom {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px calc(10px + var(--safe-area-inset-right, 0px)) 0 calc(10px + var(--safe-area-inset-left, 0px));
+    background: linear-gradient(rgba(4, 12, 18, 0), rgba(4, 12, 18, .78) 42%);
+  }
+  .launcher-pager .launcher-pager-chrome { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 6px; }
+  .launcher-pager .launcher-dots { display: flex; align-items: center; gap: 1px; }
+  .launcher-pager .launcher-dots button {
+    display: grid;
+    width: 40px;
+    min-height: 46px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    background: transparent;
+  }
+  .launcher-pager .launcher-dots button::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(162, 244, 228, .34);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .launcher-pager .launcher-dots button.active::after { background: var(--l-teal); box-shadow: 0 0 8px rgba(123, 227, 203, .8); transform: scale(1.45); }
+  .launcher-pager .launcher-counter { color: var(--l-muted); font-size: 11px; letter-spacing: .12em; white-space: nowrap; }
+  .launcher-pager .launcher-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .launcher-pager .launcher-actions { flex: 0 1 auto; display: flex; gap: 6px; padding: 0; }
+  .launcher-pager .launcher-actions button { min-width: 44px; min-height: 46px; padding: 0 12px; font-size: 12.5px; }
+  .launcher-pager .launcher-actions [data-action="quit"] { display: none; }
+
+  /* Sits over the empty lower art panel, clear of the control chips. */
+  .launcher-pager .launcher-swipe-hint {
+    position: absolute;
+    z-index: 4;
+    left: calc(4px + 21% + var(--safe-area-inset-left, 0px));
+    bottom: calc(26px + var(--safe-area-inset-bottom, 0px));
+    padding: 7px 14px;
+    border: 1px solid rgba(162, 244, 228, .3);
+    border-radius: 999px;
+    background: rgba(8, 20, 26, .86);
+    color: #cfeae6;
+    font-size: 11.5px;
+    letter-spacing: .05em;
+    transform: translateX(-50%);
+    pointer-events: none;
+    animation: launcher-hint-bob 2.4s ease-in-out infinite;
+  }
+  @keyframes launcher-hint-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+}
+
+@media (pointer: coarse) and (prefers-reduced-motion: reduce) {
+  .launcher-pager .game-list { transition: none; }
+  .launcher-pager .launcher-swipe-hint { animation: none; }
 }

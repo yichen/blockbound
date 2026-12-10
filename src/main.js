@@ -14,6 +14,7 @@ import { createDash } from './dash.js';
 import { createStudio } from './studio.js';
 import { createHopper } from './hopper.js';
 import { IS_TOUCH, installNativeShell, applyTouchCopy } from './platform.js';
+import { installLauncherPager } from './launcher-pager.js';
 
 // Public asset URLs must respect the deployment base (e.g. /blockbound/ on GitHub
 // Pages) as well as the root deployment used locally and on Vercel.
@@ -1854,6 +1855,21 @@ const GAMES = {
   },
 };
 
+// Phone control schemes, shown instead of the key caps when the pointer is coarse.
+// Every entry matches an on-screen control that actually exists in that game.
+const TOUCH_CONTROLS = {
+  minecraft: [{ chip: 'D-PAD', label: 'Move' }, { chip: 'BUTTONS', label: 'Mine · Place · Use · Bag' }, { chip: 'DRAG', label: 'Look' }, { chip: 'TAP', label: 'Hotbar' }],
+  parkour: [{ chip: 'D-PAD', label: 'Move' }, { chip: 'JUMP', label: 'Jump' }, { chip: 'DRAG', label: 'Look' }],
+  dozen: [{ chip: 'D-PAD', label: 'Move' }, { chip: 'JUMP', label: 'Jump' }, { chip: 'MAP', label: '2D view' }],
+  jelly: [{ chip: '◀ ▶', label: 'Switch lane' }, { chip: 'JUMP', label: 'Jump' }],
+  kart: [{ chip: '◀ ▶', label: 'Steer' }, { chip: 'BOOST', label: 'Use item' }],
+  bros: [{ chip: '◀ ▶', label: 'Run' }, { chip: 'JUMP', label: 'Jump' }],
+  dash: [{ chip: 'TAP', label: 'Jump' }],
+  hopper: [{ chip: '▲ ◀ ▼ ▶', label: 'Hop through traffic' }],
+  studio: [{ chip: 'DRAG', label: 'Orbit' }, { chip: 'PINCH', label: 'Zoom' }, { chip: '2 FINGERS', label: 'Pan' }, { chip: 'LIFT', label: 'Raise a part' }],
+};
+for (const [key, touch] of Object.entries(TOUCH_CONTROLS)) if (GAMES[key]) GAMES[key].touch = touch;
+
 function syncLaunchUrl(game) {
   const url = new URL(location.href);
   if (game) url.searchParams.set(LAUNCH_PARAM, game);
@@ -2390,7 +2406,7 @@ function renderGameControlsRows() {
     const game = card.dataset.gameCard;
     const info = GAMES[game];
     let row = card.querySelector('.game-controls-row');
-    if (!info?.movement) { row?.remove(); continue; }
+    if (!info?.movement && !(IS_TOUCH && info?.touch)) { row?.remove(); continue; }
     if (!row) {
       row = document.createElement('p');
       row.className = 'game-controls-row';
@@ -2399,11 +2415,16 @@ function renderGameControlsRows() {
       // insertBefore reference (that threw and broke the boot sequence).
       card.querySelector('.game-details')?.append(row);
     }
-    const move = info.controls[0];
-    const jump = info.controls[1];
+    const chips = IS_TOUCH && info.touch
+      ? info.touch.map((item) => `<b>${item.chip}</b> <span>${item.label}</span>`).join(' · ')
+      : (() => {
+        const move = info.controls[0];
+        const jump = info.controls[1];
+        return `${keyChips(move.keys)} <span>${move.label}</span> · ${keyChips(jump.keys)} <span>${jump.label}</span>`;
+      })();
     row.innerHTML = `
-      <span class="game-controls-label">Controls</span>
-      <span class="game-controls-keys">${keyChips(move.keys)} <span>${move.label}</span> · ${keyChips(jump.keys)} <span>${jump.label}</span></span>
+      <span class="game-controls-label">${IS_TOUCH ? 'Touch' : 'Controls'}</span>
+      <span class="game-controls-keys">${chips}</span>
       <button class="game-link-copy game-controls-open" type="button" data-action="game-controls" data-game="${game}">View</button>`;
   }
 }
@@ -2417,9 +2438,12 @@ function openGameControls(game) {
   lastControlsGame = game;
   dialog.dataset.game = game;
   document.querySelector('#game-controls-game').textContent = `${info.name} · ${info.version}`;
-  document.querySelector('#game-controls-list').innerHTML = info.controls
-    .map(({ keys, label }) => `<div><span>${label}</span><span class="game-controls-chips">${keyChips(keys)}</span></div>`)
-    .join('') + (IS_TOUCH ? '<div><span>Touch</span><span class="game-controls-chips"><kbd>PAD</kbd><kbd>BUTTONS</kbd></span></div>' : '');
+  document.querySelector('#game-controls-list').innerHTML = IS_TOUCH && info.touch
+    ? info.touch.map(({ chip, label }) => `<div><span>${label}</span><span class="game-controls-chips"><kbd>${chip}</kbd></span></div>`).join('')
+      + '<div><span>Pause</span><span class="game-controls-chips"><kbd>BACK</kbd></span></div>'
+    : info.controls
+      .map(({ keys, label }) => `<div><span>${label}</span><span class="game-controls-chips">${keyChips(keys)}</span></div>`)
+      .join('');
   dialog.classList.add('open');
   dialog.setAttribute('aria-hidden', 'false');
   document.querySelector('[data-action="close-game-controls"]')?.focus();
@@ -3347,6 +3371,7 @@ buildInventory();
 applyProductionScope();
 applyTouchCopy();
 renderLauncher();
+installLauncherPager();          // full-screen swipeable game pages on phones
 generateWorld(0, 0);
 animate();
 const requestedGame = new URLSearchParams(location.search).get(LAUNCH_PARAM);

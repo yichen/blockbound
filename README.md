@@ -139,10 +139,16 @@ Shell behaviour:
 - Safe areas use `--safe-area-inset-*` (Capacitor native insets, `env()` fallback in the
   browser) on the HUDs and Studio panels.
 
+Launcher on a phone: the scrolling web menu becomes a pager. One game fills the screen, a
+swipe left or up (or right/down, or the arrow keys) turns the page, tapping anywhere on a page
+plays that game, and the dot row jumps straight to any of the nine. Coming back from a game
+lands on the page you left. Nothing scrolls, and no launcher control is under 44 px.
+
 Touch: every game already has an on-screen pad, drag-to-look in Minecraft, tap-to-jump in
 Neon Dash, and pinch/two-finger camera plus a **Lift** toggle in Blockbound Studio, whose
-libraries slide up as bottom sheets. Keyboard-only hints swap to touch wording when the
-pointer is coarse.
+libraries slide up as bottom sheets. Game cards and the Controls dialog list the touch scheme
+(D-pad, JUMP, TAP, DRAG) instead of keyboard keys when the pointer is coarse, and keyboard-only
+hints swap to touch wording.
 
 A Play Store build needs a release keystore (`./gradlew assembleRelease` /
 `bundleRelease`) plus a Play Console account; the debug APK is for sideloading.
