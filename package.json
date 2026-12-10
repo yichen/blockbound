@@ -8,9 +8,15 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "build:pages": "vite build --base=/blockbound/ --outDir docs --emptyOutDir && touch docs/.nojekyll",
-    "start": "node server.js"
+    "start": "node server.js",
+    "android:sync": "npm run build && cap sync android",
+    "android:build": "bash scripts/android-build.sh",
+    "android:install": "bash scripts/android-install.sh"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
     "three": "^0.178.0"
   },
   "devDependencies": {

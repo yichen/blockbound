@@ -107,6 +107,32 @@ Math powers come from the number on your block:
 - `R` — restart level · `ESC` — pause
 - Touch: JUMP button.
 
+## Android app (Capacitor)
+
+The games are bundled into one Capacitor Android app (`com.yichen.blockbound`).
+The debug APK is built at `android/app/build/outputs/apk/debug/app-debug.apk` and
+copied to `blockbound-android-debug.apk` for sideloading.
+
+Requirements: Node 20+, Java 21 (`brew install openjdk@21`), Android SDK with
+platform 36 and build-tools.
+
+```bash
+npm run android:build      # builds dist/, syncs Capacitor, builds the debug APK
+npm run android:install    # installs + launches on a connected, authorized phone
+```
+
+To install on a Pixel 7a over USB:
+
+1. Settings → About phone → tap **Build number** 7 times.
+2. Settings → System → Developer options → enable **USB debugging**.
+3. Connect USB, tap **Allow** on the RSA prompt.
+4. Run `npm run android:install` (or let the agent run it while the phone is connected).
+
+The app is landscape, immersive/fullscreen, and keeps the screen awake. It uses a local
+WebView (`https://localhost`) so it works without the Railway server. Minecraft and the
+3D Studio still rely on keyboard/mouse and need mobile touch controls before they are
+comfortable on a phone; the arcade games already ship touch controls.
+
 ## Production build
 
 ```bash

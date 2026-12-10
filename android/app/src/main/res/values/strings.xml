@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Blockbound</string>
+    <string name="title_activity_main">Blockbound</string>
+    <string name="package_name">com.yichen.blockbound</string>
+    <string name="custom_url_scheme">com.yichen.blockbound</string>
+</resources>
