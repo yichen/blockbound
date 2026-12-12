@@ -2990,6 +2990,21 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
   .touch-controls button { min-width: 52px; height: 48px; }
   .touch-actions { width: auto; min-width: 176px; gap: 4px; }
   #app.gameplay .hotbar { bottom: calc(118px + var(--safe-area-inset-bottom, 0px)); }
+  /* The D-pad owns the bottom-left and the action rail the bottom-right, so a centred row
+     of 54px slots ran under Jump: the last hotbar slot was painted but untappable.
+     Smaller slots plus a band that stops short of both controls keep every slot reachable;
+     on narrow landscape the row wraps instead of sliding back under the rail. */
+  #app.gameplay .hotbar {
+    gap: 2px;
+    padding: 3px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: min(434px, calc(100vw - 258px));
+  }
+  #app.gameplay .hotbar .slot { width: 44px; height: 44px; }
+  #app.gameplay .hotbar .slot .block-icon { width: 20px; height: 20px; }
+  #app.gameplay .hotbar kbd { font-size: 11px; }
+  #app.gameplay .hotbar b { font-size: 12px; }
   .dozen-map-toggle { min-height: 44px; padding: 10px 18px; font-size: 12px; }
   .parkour-controls { font-size: 11.5px; }
 
@@ -3004,7 +3019,11 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
   .studio-screen .studio-subtitle { display: none; }
   .studio-screen .studio-status { display: none; }
   .studio-screen .studio-topactions {
-    gap: 6px;
+    gap: 5px;
+    /* flex-end inherited from the desktop row: once the row overflowed, the leading
+       button hung outside the clip box, where no amount of scrolling can reach it —
+       on a phone the Undo button was painted but could not be tapped. */
+    justify-content: flex-start;
     flex-wrap: nowrap;
     overflow-x: auto;
     max-width: 100%;
@@ -3012,13 +3031,15 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
     scrollbar-width: none;
   }
   .studio-screen .studio-topactions::-webkit-scrollbar { display: none; }
-  /* Fade the edges so the scrollable action row reads as scrollable. */
+  /* Fade the trailing edge only: the row now always starts flush left, so a fade on the
+     left would dim the first button and suggest room that is not there. */
   .studio-screen .studio-topactions {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 26px), transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 26px), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
   }
   .studio-screen .studio-topactions button { flex: 0 0 auto; }
-  .studio-screen .studio-topactions .studio-name { flex: 0 0 150px; width: 150px; }
+  /* Shorter name field so the whole action row fits a landscape phone without scrolling. */
+  .studio-screen .studio-topactions .studio-name { flex: 0 0 96px; width: 96px; }
   .studio-screen .studio-brand { min-width: 0; }
   .studio-panel-switch { display: flex; gap: 6px; flex: 0 0 auto; }
   .studio-panel-switch button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--st-line); border-radius: 12px; background: rgba(99, 230, 213, .1); color: var(--st-text); font: inherit; }
@@ -3068,6 +3089,15 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
   #coordinates { left: calc(8px + var(--safe-area-inset-left, 0px)); }
   .touch-move button { min-width: 56px; height: 52px; }
   .studio-screen .studio-panel h2 { font-size: 12px; }
+  /* The inspector holds more than a landscape phone shows; pin the two actions people
+     actually hunt for to the foot of the sheet instead of a scroll away. */
+  .studio-screen .studio-inspector .studio-selection-actions {
+    position: sticky;
+    bottom: -13px;
+    margin: 10px -13px -13px;
+    padding: 10px 13px calc(10px + var(--safe-area-inset-bottom, 0px));
+    background: linear-gradient(rgba(11, 26, 32, 0) 0%, var(--st-bg) 22%);
+  }
   .studio-screen .studio-help summary { min-height: 44px; display: flex; align-items: center; }
 }
 
@@ -3151,7 +3181,9 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
     user-select: none;
   }
   .launcher-pager .game-art { min-height: 0; height: 100%; border-radius: 14px; }
-  .launcher-pager .game-details { gap: 5px; justify-content: center; overflow: hidden; }
+  /* flex-start on purpose: centring splits the overflow, so the title and the control
+     chips were the two ends that disappeared on short landscape screens. */
+  .launcher-pager .game-details { gap: 5px; justify-content: flex-start; overflow: hidden; }
   .launcher-pager .game-heading { gap: 6px 12px; }
   .launcher-pager .game-heading h2 { font-size: clamp(20px, 4.4vh, 30px); }
   .launcher-pager .game-status { font-size: 10.5px; }
@@ -3214,12 +3246,13 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
   .launcher-pager .launcher-actions button { min-width: 44px; min-height: 46px; padding: 0 12px; font-size: 12.5px; }
   .launcher-pager .launcher-actions [data-action="quit"] { display: none; }
 
-  /* Sits over the empty lower art panel, clear of the control chips. */
+  /* Sits just above the bottom bar, whose height the pager measures into --pager-bar-h
+     because the bar wraps to one, two or three rows depending on the width. */
   .launcher-pager .launcher-swipe-hint {
     position: absolute;
     z-index: 4;
     left: calc(4px + 21% + var(--safe-area-inset-left, 0px));
-    bottom: calc(26px + var(--safe-area-inset-bottom, 0px));
+    bottom: calc(var(--pager-bar-h, 62px) + 10px + var(--safe-area-inset-bottom, 0px));
     padding: 7px 14px;
     border: 1px solid rgba(162, 244, 228, .3);
     border-radius: 999px;
@@ -3239,7 +3272,9 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
   .launcher-pager .launcher-swipe-hint { animation: none; }
 }
 
-@media (pointer: coarse) and (max-width: 699px) {
+/* Portrait phones stack the card. Orientation, not width: a 667x375 landscape phone
+   would otherwise get portrait rules applied sideways. */
+@media (pointer: coarse) and (orientation: portrait) {
   .launcher-pager .game-card {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 38%) minmax(0, 1fr);
@@ -3247,7 +3282,17 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
   .launcher-pager .game-art { height: 100%; }
   .launcher-pager .launcher-swipe-hint {
     left: 50%;
-    bottom: calc(96px + var(--safe-area-inset-bottom, 0px));
+    bottom: calc(var(--pager-bar-h, 62px) + 10px + var(--safe-area-inset-bottom, 0px));
     transform: translateX(-50%);
   }
+}
+
+/* Short screens: two description lines, so the title and control chips always fit. */
+@media (pointer: coarse) and (max-height: 420px) {
+  .launcher-pager .game-description {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: 12px;
+  }
+  .launcher-pager .game-status { display: none; }
 }

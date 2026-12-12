@@ -168,14 +168,28 @@ export function createStudio({ canvas, renderer, onExit }) {
     return objects.map(serialize);
   }
 
+  let recordQueued = false;
+
+  // History holds states, and history[historyIndex] is always what the user is looking
+  // at. Callers still call record() at the top of an edit, so the snapshot that belongs
+  // in history is the one the edit leaves behind: capture it once the synchronous edit
+  // has run. With the pre-edit snapshot instead, the first Undo appeared to do nothing
+  // and pressing Undo all the way back could wipe an imported design.
   function record() {
-    const snap = snapshot();
-    history = history.slice(0, historyIndex + 1);
-    history.push(snap);
-    if (history.length > 60) history.shift();
-    historyIndex = history.length - 1;
     dirty = true;
     updateStatus();
+    if (recordQueued) return;
+    recordQueued = true;
+    queueMicrotask(() => {
+      recordQueued = false;
+      if (!active) return;
+      const snap = snapshot();
+      if (history[historyIndex] && JSON.stringify(history[historyIndex]) === JSON.stringify(snap)) return;
+      history = history.slice(0, historyIndex + 1);
+      history.push(snap);
+      if (history.length > 60) history.shift();
+      historyIndex = history.length - 1;
+    });
   }
 
   function updateStatus() {
@@ -1013,6 +1027,7 @@ export function createStudio({ canvas, renderer, onExit }) {
     if (wasDrag) {
       const object = selectedObject();
       if (object) {
+        if (pointer.moved >= 4) record();   // the drag-start record saw no change yet
         syncAxes();
         scheduleSave();
         if (pointer.moved >= 4) showToast(`${mode === 'move' ? (liftMode ? 'Lifted' : 'Moved') : mode === 'rotate' ? 'Rotated' : 'Scaled'} ${object.name}`);
@@ -1180,7 +1195,9 @@ export function createStudio({ canvas, renderer, onExit }) {
 
   let axisInputRecorded = false;
   element.axes?.addEventListener('pointerdown', () => { axisInputRecorded = false; });
-  element.axes?.addEventListener('pointerup', () => { axisInputRecorded = false; });
+  // A slider is one gesture: the value moves many times, the history gets one entry.
+  element.axes?.addEventListener('pointerup', () => { if (axisInputRecorded) record(); axisInputRecorded = false; });
+  element.axes?.addEventListener('change', () => { if (axisInputRecorded) record(); axisInputRecorded = false; });
   element.axes?.addEventListener('input', (event) => {
     const input = event.target.closest('input[data-axis]');
     if (!input) return;
@@ -1226,6 +1243,9 @@ export function createStudio({ canvas, renderer, onExit }) {
       lastSaveText = 'not saved yet';
       updateStatus();
     }
+    // The design on screen is the bottom of the undo stack, not an empty model.
+    history = [snapshot()];
+    historyIndex = 0;
     paletteButtons();
     renderDesigns();
     mode = 'move';

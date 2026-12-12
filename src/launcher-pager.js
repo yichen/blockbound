@@ -25,7 +25,13 @@ export function installLauncherPager() {
   list.setAttribute('role', 'presentation');
   while (viewport.firstElementChild) list.append(viewport.firstElementChild);
   viewport.append(list);
-  cards.forEach((card) => card.setAttribute('role', 'listitem'));   // role="list" needs listitems
+  const bar = screen.querySelector('.launcher-bottom');
+  // The swipe hint has to clear a bottom bar that wraps differently at every width,
+  // so publish its measured height for the CSS to sit on top of.
+  const measureBar = () => {
+    const height = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
+    if (height > 0) screen.style.setProperty('--pager-bar-h', `${height}px`);
+  };
 
   const dotsWrap = chrome?.querySelector('.launcher-dots');
   const counter = chrome?.querySelector('.launcher-counter');
@@ -64,7 +70,7 @@ export function installLauncherPager() {
     return dot;
   });
 
-  function go(next, { animate = true } = {}) {
+  function go(next, { animate = true, announce: say = true } = {}) {
     index = Math.max(0, Math.min(cards.length - 1, next));
     list.classList.toggle('no-anim', !animate);
     list.style.transform = `translate3d(${-index * 100}%, 0, 0)`;
@@ -80,7 +86,7 @@ export function installLauncherPager() {
       else dot.removeAttribute('aria-current');
     });
     if (counter) counter.textContent = `${index + 1} / ${cards.length}`;
-    announce(`${gameName(cards[index])}, game ${index + 1} of ${cards.length}`);
+    if (say) announce(`${gameName(cards[index])}, game ${index + 1} of ${cards.length}`);
   }
 
   function settle() {
@@ -97,6 +103,9 @@ export function installLauncherPager() {
   // Deliberately no setPointerCapture: capturing on the viewport retargets the click that
   // follows a tap, so Play / View / Copy inside the cards would never fire.
   viewport.addEventListener('pointerdown', (event) => {
+    // A drag whose pointerup and pointercancel both went missing would wedge swipes for
+    // good, so an ancient one is dropped instead of blocking the new gesture.
+    if (drag && performance.now() - drag.time > 1500) settle();
     if (drag || !event.isPrimary) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     swallowClick = false;                        // this gesture's own click must survive
@@ -142,10 +151,11 @@ export function installLauncherPager() {
       launch(cards[index]);
       return;
     }
+    const from = index;
     if (travel < 0 && (past || flick)) go(index + 1);
     else if (travel > 0 && (past || flick)) go(index - 1);
     else go(index);
-    if (past || flick) hint.hidden = true;
+    if (index !== from) hint.hidden = true;      // a rubber band at the edge keeps the hint
     // A swipe that ends over a control must not also activate it.
     if (!wasTap && interactive) {
       swallowClick = true;
@@ -205,11 +215,14 @@ export function installLauncherPager() {
     } else if (screenName === 'launcher') {
       const target = cards.findIndex((card) => card.dataset.gameCard === remember);
       go(target < 0 ? index : target, { animate: false });
+      measureBar();            // the bar may have wrapped differently while a game was up
     }
   }).observe(app, { attributes: true, attributeFilter: ['data-screen'] });
 
-  addEventListener('resize', () => go(index, { animate: false }), { passive: true });
+  addEventListener('resize', () => { go(index, { animate: false, announce: false }); measureBar(); }, { passive: true });
 
+  measureBar();
   go(0, { animate: false });
+  measureBar();
   return { go, get index() { return index; } };
 }
