@@ -1252,6 +1252,9 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
 }
 
 /* Secondary action row: dark glass, not grey pixel bricks. */
+/* Wrapper that only exists for the phone pager; invisible to the desktop grid. */
+.launcher-bottom { display: contents; }
+
 .launcher-actions {
   display: grid;
   grid-column: 1 / -1;
@@ -3072,7 +3075,9 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
    Phone launcher: one game per screen, swipe to page between them
    ========================================================================== */
 @media (pointer: coarse) {
-  .launcher-screen.launcher-pager {
+  /* .active is required: .launcher-pager alone outranks `.screen { display: none }`
+     and would leave the launcher painted over every game. */
+  .launcher-screen.launcher-pager.active {
     display: flex;
     overflow: hidden;
     touch-action: none;
@@ -3175,16 +3180,18 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
   .launcher-pager .launcher-bottom {
     display: flex;
     flex: 0 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 8px;
+    gap: 4px 8px;
     padding: 6px calc(10px + var(--safe-area-inset-right, 0px)) 0 calc(10px + var(--safe-area-inset-left, 0px));
     background: linear-gradient(rgba(4, 12, 18, 0), rgba(4, 12, 18, .78) 42%);
   }
   .launcher-pager .launcher-pager-chrome { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 6px; }
-  .launcher-pager .launcher-dots { display: flex; align-items: center; gap: 1px; }
+  .launcher-pager .launcher-dots { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 1px; }
   .launcher-pager .launcher-dots button {
     display: grid;
-    width: 40px;
+    width: 44px;                      /* never below the 44px touch target floor */
     min-height: 46px;
     padding: 0;
     place-items: center;
@@ -3200,6 +3207,7 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
     transition: background .15s ease, transform .15s ease;
   }
   .launcher-pager .launcher-dots button.active::after { background: var(--l-teal); box-shadow: 0 0 8px rgba(123, 227, 203, .8); transform: scale(1.45); }
+  .launcher-pager .launcher-dots button:focus-visible { outline: 2px solid rgba(216, 255, 241, .9); outline-offset: -3px; border-radius: 9px; }
   .launcher-pager .launcher-counter { color: var(--l-muted); font-size: 11px; letter-spacing: .12em; white-space: nowrap; }
   .launcher-pager .launcher-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .launcher-pager .launcher-actions { flex: 0 1 auto; display: flex; gap: 6px; padding: 0; }
@@ -3229,4 +3237,17 @@ body:has(#app[data-screen="game"]):not(:has(.creative-inventory.open)) #hud * { 
 @media (pointer: coarse) and (prefers-reduced-motion: reduce) {
   .launcher-pager .game-list { transition: none; }
   .launcher-pager .launcher-swipe-hint { animation: none; }
+}
+
+@media (pointer: coarse) and (max-width: 699px) {
+  .launcher-pager .game-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 38%) minmax(0, 1fr);
+  }
+  .launcher-pager .game-art { height: 100%; }
+  .launcher-pager .launcher-swipe-hint {
+    left: 50%;
+    bottom: calc(96px + var(--safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+  }
 }
