@@ -17,7 +17,7 @@ import { IS_TOUCH, installNativeShell, applyTouchCopy } from './platform.js';
 import { installLauncherPager } from './launcher-pager.js';
 
 // Public asset URLs must respect the deployment base (e.g. /blockbound/ on GitHub
-// Pages) as well as the root deployment used locally and on Vercel.
+// Pages) as well as the root deployment used locally.
 const ASSET_BASE = import.meta.env.BASE_URL || '/';
 const assetUrl = (path) => `${ASSET_BASE}${String(path).replace(/^\/+/, '')}`;
 

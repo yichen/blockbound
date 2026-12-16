@@ -181,12 +181,6 @@ waits for the deployment job and prints the `https://<branch>.<app-id>.amplifyap
 URL. The build is also available as `blockbound-amplify.zip` for Amplify's
 "Deploy without Git" upload.
 
-The repository includes a `vercel.json` for Vercel and builds as a pure static site.
-
-```bash
-vercel deploy --prod
-```
-
 For Netlify, use build command `npm run build` and publish directory `dist`.
 For any static host, upload the contents of `dist/` and serve at the domain root (the
 app uses absolute `/textures`, `/fonts` and `/assets` paths).
